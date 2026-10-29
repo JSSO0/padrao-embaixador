@@ -53,8 +53,8 @@
 
 ### Fase A — Limpeza do vazamento (½ sessão)
 
-- [ ] **A1 (M3.1)** 📏 Remover `evaluation/backtest_tfidf.py` (e `data/resultados/backtest_tfidf.json`); marcar o 0,90 como **inválido** nos relatórios existentes; atualizar `docs/MAPA-DO-PROJETO.md` §4 (a "leitura honesta")
-  - *Aceite:* nenhum relatório compara o 0,90 com os baselines
+- [x] **A1 (M3.1)** 📏 Remover `evaluation/backtest_tfidf.py` (e `data/resultados/backtest_tfidf.json`); marcar o 0,90 como **inválido** nos relatórios existentes; atualizar `docs/MAPA-DO-PROJETO.md` §4 (a "leitura honesta") ✅ 29/10/2026
+  - *Aceite:* **PASS** — script e JSON apagados; gráfico regenerado sem o TF-IDF (`evaluation/grafico.py`); README, dashboard e MAPA §4 marcam o 0,90 como inválido (vazamento) e fora de qualquer comparação
 
 ### Fase B — Protocolo (½ sessão)
 
