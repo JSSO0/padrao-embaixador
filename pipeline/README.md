@@ -23,7 +23,7 @@ Scripts usados uma única vez (OCR de um ano, resgate de uma questão) ficam em
 | 10 | Canonizar disciplinas (8 grupos) | `python pipeline/canon_disc.py` | M1 |
 | 11 | Aplicar taxonomia do YAML | `python pipeline/build_taxonomy.py` | M2 |
 | 12 | Relatório por ano | `python pipeline/overview.py` | — |
-| 13 | Backtest (baselines por disciplina / por tema / TF-IDF) | `python evaluation/backtest.py` · `backtest_temas.py` · `backtest_tfidf.py` | M3 |
+| 13 | Backtest (4 baselines por tema) | `python evaluation/backtest.py` · `backtest_temas.py` → unificado em `run.py` no M3 | M3 |
 | 14 | Relatório e gráfico do backtest | `python evaluation/report.py` · `python evaluation/grafico.py` | M3 |
 
 Saídas do backtest vão para `data/resultados/`; o gráfico vai para `docs/assets/`.

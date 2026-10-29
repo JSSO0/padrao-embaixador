@@ -100,7 +100,7 @@
       <tr><th>Método</th><th>Precision@K</th><th>Recall@K</th><th>F1@K</th><th>NDCG@K</th><th>MAP@K</th></tr>
     </thead>
     <tbody>
-      <tr><td><strong>TF-IDF</strong></td><td><strong>0.90</strong></td><td>0.63</td><td>0.71</td><td>0.79</td><td>0.66</td></tr>
+      <tr><td><strong>TF-IDF</strong></td><td><s>0.90</s> <em>inválido (vazamento — removido no M3.1)</em></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
       <tr><td>Markov</td><td>0.79</td><td>0.63</td><td>0.71</td><td>0.81</td><td>0.66</td></tr>
       <tr><td>Recência</td><td>0.77</td><td>0.61</td><td>0.69</td><td>0.80</td><td>0.66</td></tr>
       <tr><td>Frequência</td><td>0.63</td><td>0.47</td><td>0.54</td><td>0.90</td><td>0.84</td></tr>
@@ -152,7 +152,7 @@
     <div class="timeline-item done">
       <div class="date">24/10/2026</div>
       <h3>Backtesting implementado — 5 métodos</h3>
-      <p>9 folds expansivos. 4 baselines estatísticos + TF-IDF. Precision@K: TF-IDF 0.90, Markov 0.79, Recência 0.77, Frequência 0.63.</p>
+      <p>9 folds expansivos. 4 baselines estatísticos (Precision@K: Markov 0.79, Recência 0.77, Frequência 0.63). O TF-IDF (0.90) foi invalidado e removido no M3.1 — vazamento (lê a prova X+1).</p>
     </div>
     <div class="timeline-item partial">
       <div class="date">26/10/2026</div>
@@ -171,7 +171,7 @@
         <tr><td>Gabarito oficial preenchido</td><td>✅ 96,4% da 1ª fase (ausências = anulados)</td><td><span class="badge badge-green">96,4%</span></td></tr>
         <tr><td>Disciplinas canonizadas</td><td>✅ 8 disciplinas, 98,6% classificadas</td><td><span class="badge badge-green">98,6%</span></td></tr>
         <tr><td>Taxonomia temática</td><td>✅ 50 temas (22% ainda "geral")</td><td><span class="badge badge-orange">78%</span></td></tr>
-        <tr><td>Backtesting temporal</td><td>✅ 9 folds, 4 baselines, TF-IDF (0.90)</td><td><span class="badge badge-green">v1</span></td></tr>
+        <tr><td>Backtesting temporal</td><td>✅ 9 folds, 4 baselines (TF-IDF removido no M3.1 — vazamento)</td><td><span class="badge badge-green">v1</span></td></tr>
         <tr><td>Discursivas completas</td><td>⚠️ 825 itens (faltam ~600 de 2004-2023)</td><td><span class="badge badge-orange">58%</span></td></tr>
         <tr><td>Padrões de resposta</td><td>⚠️ só 2017+ (61 questões)</td><td><span class="badge badge-orange">40%</span></td></tr>
         <tr><td>Testes pytest</td><td>❌ 0 testes</td><td><span class="badge badge-red">0%</span></td></tr>

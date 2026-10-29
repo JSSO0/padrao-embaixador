@@ -1,4 +1,4 @@
-"""Gráfico Precision@K por fold comparando os 5 métodos (para o post do dia 19)."""
+"""Gráfico Precision@K por fold comparando os 4 baselines (por tema)."""
 
 import json
 from pathlib import Path
@@ -10,26 +10,20 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# carrega os 3 resultados
+# carrega os resultados (por tema; o TF-IDF foi removido do fluxo por
+# vazamento — ver docs/referencia/protocolo-avaliacao.md)
 temas = json.load(open(ROOT / "data/resultados/backtest_temas.json", encoding="utf-8"))
-tfidf = json.load(open(ROOT / "data/resultados/backtest_tfidf.json", encoding="utf-8"))
 
 df_temas = pd.DataFrame(temas)
-df_tfidf = pd.DataFrame(tfidf)
 
 # merge por fold
-merged = (
-    df_tfidf[["fold", "precision@k", "k"]]
-    .rename(columns={"precision@k": "TF-IDF"})
-    .copy()
-)
+merged = df_temas[df_temas.baseline.eq("markov")][["fold", "precision@k", "k"]].copy()
 for bl in ("markov", "recência", "frequência", "recência_ponderada"):
     sub = df_temas[df_temas.baseline.eq(bl)].set_index("fold")["precision@k"].to_dict()
     merged[f"Baseline {bl[:10]}"] = merged.fold.map(sub)
 
 # renomeia
 cols = {
-    "TF-IDF": "TF-IDF",
     "Baseline markov": "Markov",
     "Baseline recência": "Recência",
     "Baseline frequên": "Frequência",
@@ -43,7 +37,6 @@ fig, axes = plt.subplots(1, 2, figsize=(14, 6), gridspec_kw={"width_ratios": [2,
 ax = axes[0]
 colors = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd"]
 plot_cols = [
-    ("TF-IDF", "TF-IDF"),
     ("Baseline markov", "Markov"),
     ("Baseline recência", "Recência"),
     ("Baseline frequên", "Frequência"),

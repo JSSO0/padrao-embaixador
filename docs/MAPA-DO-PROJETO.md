@@ -61,7 +61,7 @@ ficam fora da v1.0.
 |---|---|
 | **0,97** Precision@K por **disciplina** (Markov/recência) | Quase todas as 8 disciplinas caem em todas as provas, então acertar a lista é trivial. **Não mede capacidade preditiva.** |
 | **0,79** Precision@K por **tema** (Markov) | Este é o baseline de verdade, o número a superar. |
-| **0,90** Precision@K por **tema** (TF-IDF) | **Não é previsão.** `evaluation/backtest_tfidf.py` lê os textos da prova X+1 e classifica cada questão por tema; ele *rotula* a prova que já aconteceu em vez de *prever* a próxima. O número mede a qualidade da classificação, não da previsão. |
+| **0,90** Precision@K por **tema** (TF-IDF) | **INVÁLIDO — REMOVIDO (M3.1).** `backtest_tfidf.py` lia os textos da prova X+1 e rotulava a prova que já aconteceu (vazamento). O número não é previsão e não entra em nenhuma comparação. Script e resultados apagados. |
 
 **Consequência:** hoje **nenhum modelo supera o baseline**. O ganho real do projeto até aqui
 é o **dataset**; o ganho preditivo ainda não foi demonstrado. É isso que o M4 precisa provar.
