@@ -34,6 +34,8 @@ from evaluation.metrics import (  # noqa: E402
     recall_at_k,
 )
 from evaluation.baselines import BASELINES  # noqa: E402
+from models.features import dataset_fold, historico_itens  # noqa: E402
+from models.modelo import treinar_e_prever  # noqa: E402
 
 N_RANDOM_RUNS = 1000
 N_BOOTSTRAP = 2000
@@ -77,11 +79,15 @@ def metrics(predicted: list[str], actual: set[str], k: int) -> dict[str, float]:
 
 
 def run(
-    historico: dict[int, list[str]], only: str | None = None
+    historico: dict[int, list[str]],
+    items: pd.DataFrame,
+    only: str | None = None,
 ) -> tuple[list[dict], dict[int, dict[str, list[str]]]]:
     """Retorna (registros, {fold: {metodo: [temas previstos]}})."""
     results = []
     previstos: dict[int, dict[str, list[str]]] = {}
+    hist_itens = historico_itens(items)
+    MODELOS_M4 = ["logreg", "hgb"]
     for x in FOLDS:
         treino = {y: d for y, d in historico.items() if y <= x}
         actual = set(historico.get(x + 1, []))
@@ -112,6 +118,27 @@ def run(
                 }
             )
             previstos.setdefault(x, {})[nome] = pred
+
+        # modelos do M4 (features de (tema, ano) com dados <= x)
+        for modelo in MODELOS_M4:
+            if only and modelo != only:
+                continue
+            ds = dataset_fold(hist_itens, fold_x=x)
+            prob = treinar_e_prever(ds, modelo)
+            pred = [t for t, _ in sorted(prob.items(), key=lambda kv: -kv[1])]
+            ms = metrics(pred, actual, k)
+            results.append(
+                {
+                    "fold": x,
+                    "teste": x + 1,
+                    "k": k,
+                    "metodo": modelo,
+                    **{k2: round(v, 4) for k2, v in ms.items()},
+                    "n_temas_reais": len(actual),
+                    "n_temas_previstos": len(pred),
+                }
+            )
+            previstos.setdefault(x, {})[modelo] = pred
 
         # piso (aleatório): média de N execuções com seed fixa
         if not only or only == "aleatório":
@@ -208,13 +235,17 @@ def teste_vs_melhor_baseline(
 
 # ------------------------------------------------------------------ M3.4 (C2)
 def sensibilidade_k(
-    historico: dict[int, list[str]], ks: list[int]
+    historico: dict[int, list[str]],
+    items: pd.DataFrame,
+    ks: list[int],
+    only: str | None = None,
 ) -> dict[str, dict[int, float]]:
     """Precision@K fixo (independente do tamanho da edição) por método —
     mede a qualidade do RANQUEAMENTO, não só a cobertura do conjunto."""
     saida: dict[str, dict[int, float]] = {}
+    hist_itens = historico_itens(items)
+    MODELOS_M4 = ["logreg", "hgb"]
     for k in ks:
-        por_metodo: dict[str, list[float]] = {}
         for x in FOLDS:
             treino = {y: d for y, d in historico.items() if y <= x}
             actual = set(historico.get(x + 1, []))
@@ -223,20 +254,30 @@ def sensibilidade_k(
             universo = sorted({t for d in treino.values() for t in d})
             kk = min(k, len(universo))
             candidatos = [("oráculo", sorted(actual))] + [
-                (nome, fn(treino)) for nome, fn in BASELINES.items()
+                (nome, fn(treino))
+                for nome, fn in BASELINES.items()
+                if not only or nome == only
             ]
+            for modelo in MODELOS_M4:
+                if only and modelo != only:
+                    continue
+                ds = dataset_fold(hist_itens, fold_x=x)
+                prob = treinar_e_prever(ds, modelo)
+                pred = [t for t, _ in sorted(prob.items(), key=lambda kv: -kv[1])]
+                candidatos.append((modelo, pred))
             # acumula por fold
             for nome, pred in candidatos:
                 v = precision_at_k(set(pred[:kk]), actual, kk)
                 saida.setdefault(nome, {}).setdefault(k, 0.0)
                 saida[nome][k] += v / len(FOLDS)
-            rr = random.Random(2026 + k)
-            acc = 0.0
-            for _ in range(300):
-                pred = rr.sample(universo, kk)
-                acc += precision_at_k(set(pred), actual, kk)
-            saida.setdefault("aleatório", {}).setdefault(k, 0.0)
-            saida["aleatório"][k] = acc / 300
+            if not only or only == "aleatório":
+                rr = random.Random(2026 + k)
+                acc = 0.0
+                for _ in range(300):
+                    pred = rr.sample(universo, kk)
+                    acc += precision_at_k(set(pred), actual, kk)
+                saida.setdefault("aleatório", {}).setdefault(k, 0.0)
+                saida["aleatório"][k] = acc / 300
     return saida
 
 
@@ -249,8 +290,10 @@ def main() -> None:
     )
     args = ap.parse_args()
 
-    historico = load_topics(ROOT / "data/processed/questions.parquet")
-    results, previstos = run(historico, only=args.metodo)
+    parquet = ROOT / "data/processed/questions.parquet"
+    historico = load_topics(parquet)
+    items = pd.read_parquet(parquet)
+    results, previstos = run(historico, items, only=args.metodo)
 
     out_json = ROOT / "data/resultados/resultados_m3.json"
     out_json.parent.mkdir(parents=True, exist_ok=True)
@@ -273,7 +316,7 @@ def main() -> None:
     print(f"[ok] ICs -> {ics_path}")
 
     # --- sensibilidade P@10/P@20 (M3.4/D) ---
-    sens = sensibilidade_k(historico, K_SENSIBILIDADE)
+    sens = sensibilidade_k(historico, items, K_SENSIBILIDADE, only=args.metodo)
     sens_path = ROOT / "data/resultados/sensibilidade_k_m3.json"
     sens_path.write_text(
         json.dumps(sens, ensure_ascii=False, indent=1), encoding="utf-8"
