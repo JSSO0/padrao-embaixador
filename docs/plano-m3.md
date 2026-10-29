@@ -58,8 +58,8 @@
 
 ### Fase B — Protocolo (½ sessão)
 
-- [ ] **B1 (M3.2)** 📏 Escrever `docs/referencia/protocolo-avaliacao.md`: unidade = tema (v5), folds, K, métricas com definições, piso/teto, IC, regras de comparação (diferença vs. melhor baseline)
-  - *Aceite:* documento aprovado **antes** do M4 começar
+- [x] **B1 (M3.2)** 📏 Escrever `docs/referencia/protocolo-avaliacao.md`: unidade = tema (v5), folds, K, métricas com definições, piso/teto, IC, regras de comparação (diferença vs. melhor baseline) ✅ 29/10/2026
+  - *Aceite:* **PASS** — protocolo v1 escrito e aprovado (unidade tema v5, folds 2017–2025, K = temas da edição de teste, 5 métricas, piso aleatório 1.000 execuções, teto oráculo, IC bootstrap ≥ 1.000, regras de declaração de superioridade, limitações obrigatórias)
 
 ### Fase C — Execução unificada (1 sessão)
 
