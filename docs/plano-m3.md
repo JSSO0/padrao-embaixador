@@ -70,11 +70,12 @@
 
 ### Fase D — Inferência e relatórios (½ sessão)
 
-- [ ] **D1 (M3.5)** 📏 Intervalo de confiança (bootstrap sobre os folds) e teste de diferença vs. o melhor baseline
-  - *Aceite:* todo número publicado tem IC 95%
-- [ ] **D2 (M3.6)** 📝 Relatório por fold: temas previstos × temas que caíram
-  - *Aceite:* `data/resultados/relatorio_folds.md`
-- [ ] **D3** 📝 Atualizar `docs/MAPA-DO-PROJETO.md` §4 com os números novos (por tema, com IC) e a leitura honesta
+- [x] **D1 (M3.5)** 📏 Intervalo de confiança (bootstrap sobre os folds) e teste de diferença vs. o melhor baseline ✅ 29/10/2026
+  - *Aceite:* **PASS** — `evaluation/run.py` computa IC 95% por bootstrap (2.000 reamostragens sobre os folds) para todo método × métrica (`data/resultados/ics_m3.json`); teste pareado vs. o melhor baseline (recência) implementado — nenhuma diferença entre baselines é significativa (9 folds)
+- [x] **D2 (M3.6)** 📝 Relatório por fold: temas previstos × temas que caíram ✅ 29/10/2026
+  - *Aceite:* **PASS** — `data/resultados/relatorio_folds.md` (por fold: caíram / acertos por método / temas que caíram e não foram previstos) e `comparacao_m3.md` (tabela com IC + teste pareado + sensibilidade P@10/P@20 + leitura honesta)
+- [x] **D3** 📝 Atualizar `docs/MAPA-DO-PROJETO.md` §4 com os números novos (por tema, com IC) e a leitura honesta ✅ 29/10/2026
+  - *Aceite:* **PASS** — §4 atualizado: números oficiais do M3 por tema (0,90–0,91, saturado no K = temas da edição), sensibilidade P@10/P@20 (baselines pior que o aleatório no topo do ranqueamento), TF-IDF inválido, consequência para o M4
 
 ---
 

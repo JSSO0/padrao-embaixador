@@ -60,11 +60,15 @@ ficam fora da v1.0.
 | Métrica publicada | Leitura |
 |---|---|
 | **0,97** Precision@K por **disciplina** (Markov/recência) | Quase todas as 8 disciplinas caem em todas as provas, então acertar a lista é trivial. **Não mede capacidade preditiva.** |
-| **0,79** Precision@K por **tema** (Markov) | Este é o baseline de verdade, o número a superar. |
+| **0,90–0,91** Precision@K por **tema** (taxonomia v5, K = temas da edição) | **Números oficiais do M3** (`data/resultados/comparacao_m3.md`, com IC 95%). A tarefa real é prever os **3–5 temas ausentes**: o aleatório já acerta 89% — o método está saturado nesse K. |
+| **P@10 = 0,82–0,86** (baselines) vs **0,90** (aleatório) | Qualidade do **ranqueamento** (sensibilidade de K): os baselines põem no topo temas que nem sempre caem — **pior que o aleatório**. O valor de um modelo do M4 se mede aqui e contra o baseline. |
 | **0,90** Precision@K por **tema** (TF-IDF) | **INVÁLIDO — REMOVIDO (M3.1).** `backtest_tfidf.py` lia os textos da prova X+1 e rotulava a prova que já aconteceu (vazamento). O número não é previsão e não entra em nenhuma comparação. Script e resultados apagados. |
 
-**Consequência:** hoje **nenhum modelo supera o baseline**. O ganho real do projeto até aqui
-é o **dataset**; o ganho preditivo ainda não foi demonstrado. É isso que o M4 precisa provar.
+**Consequência:** com a taxonomia v5 e K = temas da edição, os 4 baselines ficam entre o
+aleatório e o oráculo, sem diferença significativa entre si (ICs largos, 9 folds). O ganho
+real do projeto até aqui é o **dataset**; o ganho preditivo ainda não foi demonstrado. É
+isso que o M4 precisa provar — e o P@10/P@20 (qualidade do topo do ranqueamento) é onde
+o baseline é mais frágil (pior que o aleatório).
 
 ---
 
