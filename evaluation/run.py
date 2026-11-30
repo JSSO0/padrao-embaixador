@@ -305,7 +305,7 @@ def main() -> None:
     resumo = df.groupby("metodo")[
         ["precision@k", "recall@k", "f1@k", "ndcg@k", "map@k"]
     ].mean()
-    print("=== Avaliação por tema (taxonomia v5) — médias dos 9 folds ===")
+    print("=== Avaliação por tema (taxonomia v6) — médias dos 9 folds ===")
     print(resumo.round(4).to_string())
     print(f"[ok] {len(results)} registros -> {out_json}")
 
@@ -343,7 +343,7 @@ def gerar_comparacao(resumo, ics, teste, sens) -> None:
     linhas = [
         "# Comparação de métodos — Backtesting por tema (M3)",
         "",
-        "> Protocolo v1 (`docs/referencia/protocolo-avaliacao.md`) · taxonomia v5 ·",
+        "> Protocolo v1 (`docs/referencia/protocolo-avaliacao.md`) · taxonomia v6 ·",
         "> 9 folds (X = 2017–2025, treino ≤ X, teste X+1) · K = temas da edição de teste.",
         "> Gerado em 29/10/2026 por `evaluation/run.py`.",
         "",
@@ -399,7 +399,7 @@ def gerar_comparacao(resumo, ics, teste, sens) -> None:
         "",
         "---",
         "",
-        "*Limitações (obrigatórias): 9 folds; concordância da taxonomia ~85% (M2.5);",
+        "*Limitações (obrigatórias): 9 folds; concordância da taxonomia 100% na amostra de 50 (M2.5, v6, seed 2028);",
         "temas raros não observados no treino; eras de banca distintas.*",
     ]
     out = ROOT / "data/resultados/comparacao_m3.md"
@@ -412,7 +412,7 @@ def gerar_relatorio_folds(historico, previstos) -> None:
     linhas = [
         "# Relatório por fold — temas previstos × temas que caíram",
         "",
-        "> M3.6 · taxonomia v5 · 9 folds. `✓` = acertou (caiu e foi previsto);",
+        "> M3.6 · taxonomia v6 · 9 folds. `✓` = acertou (caiu e foi previsto);",
         "> `faltou` = caiu e NÃO foi previsto; `excesso` = previsto e NÃO caiu.",
         "",
     ]

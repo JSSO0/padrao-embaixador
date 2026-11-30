@@ -53,31 +53,31 @@
 
 ### Fase A — Features (1 sessão)
 
-- [ ] **A1 (M4.1)** 🤖 Construtor `models/features.py`: para cada (tema t, ano alvo) com dados só ≤ X — frequência acumulada (proporção de anos com o tema desde 2006), caiu nos últimos 1/2/3 anos, anos desde a última aparição (999 se nunca), nº de itens nos últimos 1/2/3 anos, tendência (últimos 3 anos vs 3 anteriores), disciplina do tema, era da banca do ano alvo, nº de temas que caíram por era
+- [x] **A1 (M4.1)** 🤖 Construtor `models/features.py`: para cada (tema t, ano alvo) com dados só ≤ X — frequência acumulada (proporção de anos com o tema desde 2006), caiu nos últimos 1/2/3 anos, anos desde a última aparição (999 se nunca), nº de itens nos últimos 1/2/3 anos, tendência (últimos 3 anos vs 3 anteriores), disciplina do tema, era da banca do ano alvo, nº de temas que caíram por era
   - *Aceite:* módulo `models/features.py` + teste de não-vazamento (as features de (t, X+1) não mudam se itens de > X forem alterados/removidos)
-- [ ] **A2** 🤖 Dataset de treino por fold: para cada tema do universo ≤ X × cada ano de treino ≤ X, label = caiu; salva em `data/processed/features_m4.parquet` (reprodutível por script)
+- [x] **A2** 🤖 Dataset de treino por fold: para cada tema do universo ≤ X × cada ano de treino ≤ X, label = caiu; salva em `data/processed/features_m4.parquet` (reprodutível por script)
 
 ### Fase B — Modelos (1–2 sessões)
 
-- [ ] **B1 (M4.2)** 🤖 Modelo 1: **regressão logística** (padronização + sklearn LogisticRegression), treinado por fold (expansivo: treina com anos ≤ X, prevê X+1)
+- [x] **B1 (M4.2)** 🤖 Modelo 1: **regressão logística** (padronização + sklearn LogisticRegression), treinado por fold (expansivo: treina com anos ≤ X, prevê X+1)
   - *Aceite:* rodado no protocolo M3 (mesmo código de folds/métricas do `run.py`)
-- [ ] **B2 (M4.3)** 🤖 Modelo 2: **HistGradientBoosting** (sklearn — LightGBM-like)
+- [x] **B2 (M4.3)** 🤖 Modelo 2: **HistGradientBoosting** (sklearn — LightGBM-like)
   - *Aceite:* rodado no protocolo M3
-- [ ] **B3** 🤖 Integrar os 2 modelos como métodos do `evaluation/run.py` (ranking por probabilidade; mesma tabela, mesmas métricas, mesmo IC)
+- [x] **B3** 🤖 Integrar os 2 modelos como métodos do `evaluation/run.py` (ranking por probabilidade; mesma tabela, mesmas métricas, mesmo IC)
   - *Aceite:* `python evaluation/run.py` inclui `logreg` e `hgb` na tabela com aleatório ≤ baselines ≤ oráculo
 
 ### Fase C — Calibração (½ sessão)
 
-- [ ] **C1 (M4.5)** 📏 Calibração: Brier score por modelo e curva de confiabilidade (10 bins) para o melhor modelo; se mal calibrado, aplicar CalibratedClassifierCV (isotônica) e documentar o ganho
+- [x] **C1 (M4.5)** 📏 Calibração: Brier score por modelo e curva de confiabilidade (10 bins) para o melhor modelo; se mal calibrado, aplicar CalibratedClassifierCV (isotônica) e documentar o ganho
   - *Aceite:* probabilidades calibradas ou o desvio documentado
 
 ### Fase D — Comparação e interpretação (1 sessão)
 
-- [ ] **D1 (M4.6)** 📏 Tabela final: modelos × baselines × aleatório × oráculo, por tema e por disciplina, com IC 95% (bootstrap igual ao M3)
+- [x] **D1 (M4.6)** 📏 Tabela final: modelos × baselines × aleatório × oráculo, por tema e por disciplina, com IC 95% (bootstrap igual ao M3)
   - *Aceite:* `data/resultados/comparacao_final.md` publicado — **ganhe ou perca**
-- [ ] **D2 (M4.7)** 📝 Interpretação: coeficientes da logística + importâncias do HGB; em quais disciplinas/eras o modelo ganha ou perde
+- [x] **D2 (M4.7)** 📝 Interpretação: coeficientes da logística + importâncias do HGB; em quais disciplinas/eras o modelo ganha ou perde
   - *Aceite:* seção no comparacao_final.md (vai para o relatório final do M6)
-- [ ] **D3** 📝 Atualizar `docs/MAPA-DO-PROJETO.md` §4 com o desfecho (o modelo supera ou não o baseline) — fecha a pergunta central da pesquisa
+- [x] **D3** 📝 Atualizar `docs/MAPA-DO-PROJETO.md` §4 com o desfecho (o modelo supera ou não o baseline) — fecha a pergunta central da pesquisa
 
 ---
 

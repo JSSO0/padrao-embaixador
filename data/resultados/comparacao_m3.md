@@ -1,29 +1,29 @@
 # Comparação de métodos — Backtesting por tema (M3)
 
-> Protocolo v1 (`docs/referencia/protocolo-avaliacao.md`) · taxonomia v5 ·
+> Protocolo v1 (`docs/referencia/protocolo-avaliacao.md`) · taxonomia v6 ·
 > 9 folds (X = 2017–2025, treino ≤ X, teste X+1) · K = temas da edição de teste.
-> Gerado em 29/10/2026 por `evaluation/run.py`.
+> Gerado em 30/11/2026 por `evaluation/run.py`.
 
 ## 1. Métricas com IC 95% (bootstrap, 2.000 reamostragens sobre os folds)
 
 | Método | Precision@K [IC95] | Recall@K [IC95] | F1@K | NDCG@K | MAP@K |
 |---|---|---|---|---|---|
-| `aleatório` | 0.8897 [0.8774; 0.9047] | 0.8897 | 0.8897 [0.8776; 0.9047] | 0.8904 | 0.8017 |
-| `frequência` | 0.9057 [0.8810; 0.9298] | 0.9057 | 0.9057 [0.8812; 0.9277] | 0.9230 | 0.8643 |
-| `recência_ponderada` | 0.9024 [0.8779; 0.9270] | 0.9024 | 0.9024 [0.8782; 0.9271] | 0.9287 | 0.8754 |
-| `recência` | 0.9148 [0.8967; 0.9321] | 0.8998 | 0.9071 [0.8883; 0.9246] | 0.9124 | 0.8376 |
-| `markov` | 0.9051 [0.8844; 0.9228] | 0.8960 | 0.9005 [0.8824; 0.9167] | 0.9169 | 0.8438 |
+| `aleatório` | 0.9255 [0.9048; 0.9492] | 0.9255 | 0.9255 [0.9048; 0.9464] | 0.9262 | 0.8641 |
+| `frequência` | 0.9346 [0.9064; 0.9612] | 0.9346 | 0.9346 [0.9067; 0.9586] | 0.9462 | 0.9064 |
+| `recência_ponderada` | 0.9346 [0.9074; 0.9591] | 0.9346 | 0.9346 [0.9073; 0.9591] | 0.9490 | 0.9130 |
+| `recência` | 0.9374 [0.9097; 0.9644] | 0.9222 | 0.9296 [0.9032; 0.9537] | 0.9357 | 0.8839 |
+| `markov` | 0.9375 [0.9103; 0.9641] | 0.9223 | 0.9297 [0.9087; 0.9487] | 0.9400 | 0.8894 |
 | `oráculo` | 1.0000 [1.0000; 1.0000] | 1.0000 | 1.0000 [1.0000; 1.0000] | 1.0000 | 1.0000 |
 
 ## 2. Teste pareado vs. o melhor baseline (Precision@K)
 
-Melhor baseline: **`recência`**.
+Melhor baseline: **`markov`**.
 
 | Método | Diferença de P@K | IC 95% |
 |---|---:|---|
-| `frequência` | +0.0090 | [-0.0154; +0.0366] — não significativa |
-| `markov` | +0.0097 | [-0.0042; +0.0233] — não significativa |
-| `recência_ponderada` | +0.0124 | [-0.0139; +0.0402] — não significativa |
+| `frequência` | +0.0029 | [-0.0072; +0.0131] — não significativa |
+| `recência` | +0.0001 | [-0.0131; +0.0127] — não significativa |
+| `recência_ponderada` | +0.0029 | [-0.0069; +0.0129] — não significativa |
 
 > IC da diferença excluindo 0 = diferença significativa (com 9 folds, raro).
 
@@ -32,12 +32,12 @@ Melhor baseline: **`recência`**.
 | Método | P@10 | P@20 |
 |---|---:|---:|
 | `oráculo` | 0.8889 | 0.8889 |
-| `frequência` | 0.8556 | 0.8444 |
-| `recência` | 0.8556 | 0.8167 |
-| `markov` | 0.8444 | 0.8167 |
-| `recência_ponderada` | 0.8556 | 0.8444 |
-| `logreg` | 0.8444 | 0.8556 |
-| `hgb` | 0.8556 | 0.8556 |
+| `frequência` | 0.8778 | 0.8500 |
+| `recência` | 0.8667 | 0.8444 |
+| `markov` | 0.8667 | 0.8444 |
+| `recência_ponderada` | 0.8667 | 0.8722 |
+| `logreg` | 0.8778 | 0.8667 |
+| `hgb` | 0.8778 | 0.8778 |
 | `aleatório` | 0.9020 | 0.9085 |
 
 ### Leitura honesta
@@ -52,5 +52,5 @@ Melhor baseline: **`recência`**.
 
 ---
 
-*Limitações (obrigatórias): 9 folds; concordância da taxonomia ~85% (M2.5);
+*Limitações (obrigatórias): 9 folds; concordância da taxonomia 100% na amostra de 50 (M2.5, v6, seed 2028);
 temas raros não observados no treino; eras de banca distintas.*

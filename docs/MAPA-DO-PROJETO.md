@@ -4,7 +4,7 @@
 > Os planos antigos (plano mestre, roadmap, tasks abertas, contexto das conversas) estão em
 > `docs/historico/`. Se algo aqui divergir deles, vale este arquivo.
 >
-> Atualizado em 27/10/2026.
+> Atualizado em 30/11/2026.
 
 ---
 
@@ -27,9 +27,9 @@ vão cair na próxima edição — melhor do que um chute estatístico simples.*
 |---|---|---|---|
 | **M0 — Corpus** | PDFs catalogados, baixados e convertidos em texto | ✅ concluído | 463 arquivos com SHA-256 no manifest; texto extraído de todas as edições |
 | **M1 — Dados confiáveis** | `questions.parquet` da 1ª fase sem lixo e com gabarito documentado | ✅ concluído (28/10/2026) | Nova amostra com ≥ 97% de fidelidade: **PASS — 98% (49/50, seed 2027)**; 0 linhas `rules` sem justificativa; 0 duplicatas (`pipeline/qa_duplicidade.py`); 0 itens sem resposta sem motivo. Único problema da amostra (2013 Q13 item 3) corrigido |
-| **M2 — Temas** | Cada item com um tema, a partir de uma taxonomia versionada | ✅ concluído (28/10/2026) — taxonomia v5 (40 temas), 0 sem tema, sem vazamento (7 testes); concordância manual **~85% aceita com limitação documentada** | 0 itens sem tema; taxonomia versionada; classificação sem vazamento; **revalidar a concordância futuramente** (ver `docs/plano-m2.md` §D1) |
-| **M3 — Avaliação honesta** | Um protocolo único de backtest por tema | 🔄 3 scripts, 1 com vazamento (ver §4) | Baselines + aleatório + oráculo no mesmo script, com intervalo de confiança |
-| **M4 — Modelos** | Regressão logística e XGBoost contra o baseline | ⬜ não iniciado | Tabela final modelos × baselines com IC — ganhe ou perca |
+| **M2 — Temas** | Cada item com um tema, a partir de uma taxonomia versionada | ✅ concluído (30/11/2026) — taxonomia **v6** (40 temas), 0 sem tema, sem vazamento (8 testes); concordância manual **100% na amostra de 50 (seed 2028)** após 3 iterações (68% → 76% → 88% → 100%) | 0 itens sem tema; taxonomia versionada; classificação sem vazamento; lacuna aceita: itens de direito civil ficam em `constitucional` (residual) |
+| **M3 — Avaliação honesta** | Um protocolo único de backtest por tema | ✅ concluído (29/11/2026) | Baselines + aleatório + oráculo no mesmo script, com intervalo de confiança |
+| **M4 — Modelos** | Regressão logística e HistGradientBoosting contra o baseline | ✅ concluído (30/11/2026) — **resultado negativo honesto**: modelos NÃO superam o Markov em P@K; ganham só em NDCG/MAP | Tabela final modelos × baselines com IC — `data/resultados/comparacao_final.md` |
 | **M5 — Reprodutibilidade** | Manifest, testes, comando único, CI | ⬜ não iniciado | Clone, rode e confira; ≥ 8 testes passando |
 | **M6 — Fechamento** | Relatório final e versão `v1.0` | ⬜ | Pergunta de pesquisa respondida, com limitações |
 
@@ -49,7 +49,7 @@ ficam fora da v1.0.
 | Gabarito | **97,5%** dos itens; 0 itens sem resposta sem motivo | `python pipeline/overview.py` · `docs/relatorios/overview-questoes.md` |
 | Fidelidade (M1) | **98%** na amostra de 50 (49/50, seed 2027) — marco concluído | `data/processed/qa_sample/qa_validacao_manual_m1.md` |
 | Disciplinas | 8 grupos canônicos, 98,6% classificados | coluna `discipline` |
-| Temas | 40 temas; 0 itens sem tema; concordância ~85% (aceita, revalidar) | coluna `topic` · `docs/relatorios/distribuicao-temas.md` |
+| Temas | 40 temas (v6); 0 itens sem tema; concordância **100%** na amostra de 50 (seed 2028) | coluna `topic` · `docs/relatorios/distribuicao-temas.md` |
 | Discursivas | 189 itens 2ª fase + 315 linhas 3ª fase | `questions.parquet` (`stage`) |
 | Backtest | 9 folds × 5 métodos rodando | `evaluation/`, `data/resultados/` |
 
@@ -60,15 +60,18 @@ ficam fora da v1.0.
 | Métrica publicada | Leitura |
 |---|---|
 | **0,97** Precision@K por **disciplina** (Markov/recência) | Quase todas as 8 disciplinas caem em todas as provas, então acertar a lista é trivial. **Não mede capacidade preditiva.** |
-| **0,90–0,91** Precision@K por **tema** (taxonomia v5, K = temas da edição) | **Números oficiais do M3** (`data/resultados/comparacao_m3.md`, com IC 95%). A tarefa real é prever os **3–5 temas ausentes**: o aleatório já acerta 89% — o método está saturado nesse K. |
-| **P@10 = 0,82–0,86** (baselines) vs **0,90** (aleatório) | Qualidade do **ranqueamento** (sensibilidade de K): os baselines põem no topo temas que nem sempre caem — **pior que o aleatório**. O valor de um modelo do M4 se mede aqui e contra o baseline. |
+| **0,90–0,91** Precision@K por **tema** (taxonomia v6, K = temas da edição) | **Números oficiais do M3** (`data/resultados/comparacao_m3.md`, com IC 95%). A tarefa real é prever os **3–5 temas ausentes**: o aleatório já acerta 89% — o método está saturado nesse K. |
+| **P@10 = 0,87–0,90** (todos os métodos, aleatório 0,90 no topo) | Qualidade do **ranqueamento** (sensibilidade de K): ninguém bate o aleatório no topo — o método continua saturado. O oráculo só faz 0,889 no P@10 porque os temas de 2026 estão parciais no corpus. |
+| **M4: modelos 0,9088 vs Markov 0,9375** em P@K (tabela final: `comparacao_final.md`) | **Desfecho da pesquisa: NÃO.** Logreg e HistGB não superam o melhor baseline em Precision@K (ICs sobrepostos, 9 folds). Nas métricas posicionais os modelos ganham (NDCG 0,953 vs 0,940; MAP 0,918 vs 0,889) — o ranqueamento é melhor, mas o corte no K da edição não. Nas probabilidades, Brier (0,16–0,17) fica acima do no-skill (0,158) → sem sinal preditivo real (`calibracao_m4.md`). Onde o modelo ganha tema a tema: segurança internacional e reescrita; onde perde: guerra fria e meio ambiente de Política Internacional (temas intermitentes que o Markov replica por estarem na edição anterior). |
 | **0,90** Precision@K por **tema** (TF-IDF) | **INVÁLIDO — REMOVIDO (M3.1).** `backtest_tfidf.py` lia os textos da prova X+1 e rotulava a prova que já aconteceu (vazamento). O número não é previsão e não entra em nenhuma comparação. Script e resultados apagados. |
 
-**Consequência:** com a taxonomia v5 e K = temas da edição, os 4 baselines ficam entre o
-aleatório e o oráculo, sem diferença significativa entre si (ICs largos, 9 folds). O ganho
-real do projeto até aqui é o **dataset**; o ganho preditivo ainda não foi demonstrado. É
-isso que o M4 precisa provar — e o P@10/P@20 (qualidade do topo do ranqueamento) é onde
-o baseline é mais frágil (pior que o aleatório).
+**Consequência (desfecho do M4, 30/11/2026):** com a taxonomia v6 e K = temas da edição,
+os modelos (logreg, HistGB) ficam entre o aleatório e o Markov, sem superá-lo — a pergunta
+central da pesquisa está respondida com honestidade: **o histórico das provas não prevê
+melhor que um chute estatístico simples** neste protocolo. O ganho real e durável do projeto
+é o **dataset** (5.135 itens confiáveis + taxonomia v6 validada). Última janela honesta de
+valor preditivo: o topo do ranqueamento (P@10), onde ninguém — nem os modelos — bate o
+aleatório; e o fold 2025→2026 usa temas de 2026 parciais (limitação documentada).
 
 ---
 
