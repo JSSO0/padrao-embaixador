@@ -18,6 +18,9 @@ import pandas as pd
 import yaml
 
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from pipeline.build_taxonomy import classify  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 
 ap = argparse.ArgumentParser()
@@ -29,7 +32,7 @@ tax = yaml.safe_load(
     (ROOT / "data/metadata/taxonomia.yaml").read_text(encoding="utf-8")
 )["taxonomia"]
 df = pd.read_parquet(ROOT / "data/processed/questions.parquet")
-d = df[df.stage.eq("primeira_fase")].copy()
+d = df[df.stage.eq("primeira_fase") & df.topic.notna()].copy()
 d["qn_key"] = (
     d.contest_id + "|" + d.year.astype(str) + "|" + d.question_number.astype(str)
 )
@@ -53,23 +56,10 @@ linhas = [
 n_fallback = 0
 for i in idx_sample:
     r = d.loc[i]
-    texto = str(r["question_text"]) + " " + str(r["item_text"] or "")
-    tema, matched = None, None
-    # reusa a logica do classify para indicar a origem (keyword vs fallback)
-    temas = tax["disciplinas"].get(r["discipline_canon"], {})
-    lower = texto.lower()
-    best, best_score = None, 0
-    for tema_k, info in temas.items():
-        score = sum(1 for kw in info["keywords"] if kw.lower() in lower)
-        if score > best_score:
-            best, best_score = tema_k, score
-    matched = best is not None
-    n_fallback += int(not matched)
-    origem = (
-        f"keyword `{best}` (score {best_score})"
-        if matched
-        else f"FALLBACK ({tax['fallback'][r['discipline_canon']]})"
+    tema, matched = classify(
+        r["question_text"], r["item_text"], r["discipline_canon"], tax
     )
+    n_fallback += int(not matched)
     itn = int(r["item_number"]) if pd.notna(r["item_number"]) else None
     qt = str(r["question_text"])[:220]
     it = str(r["item_text"])[:260] if pd.notna(r["item_text"]) else ""
@@ -83,7 +73,7 @@ for i in idx_sample:
         f"- **Tema atribuído:** `{r['topic']}` ({'por keyword' if matched else 'fallback'})"
     )
     if matched:
-        linhas.append(f"- **Keyword(s) que casaram:** `{best}`")
+        linhas.append("- **Origem:** keyword (no texto do item)")
     linhas.append(f"- **Enunciado (início):** {qt}")
     if it != "nan":
         linhas.append(f"- **Texto do item:** {it}")

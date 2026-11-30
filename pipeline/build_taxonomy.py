@@ -3,10 +3,13 @@
 1a fase (M2.1/M2.3).
 
 Metodo (regras-fixas-a-priori): a classificacao de um item usa APENAS o
-texto do proprio item (question_text + item_text) e as palavras-chave deste
-arquivo. Nao ha ajuste por corpus, similaridade global ou uso de outros
-itens — sem vazamento temporal. Sem match de keyword, aplica o fallback da
-disciplina (tema mais amplo), nunca "geral".
+texto do proprio item e as palavras-chave deste arquivo. As keywords sao
+testadas PRIMEIRO no item_text (o enunciado do item) e, so se nada casar
+la, no question_text (texto-base/enunciado compartilhado) — o texto-base
+longo e a maior fonte de ruido e nunca deve sobrepor o conteudo do item.
+Nao ha ajuste por corpus, similaridade global ou uso de outros itens — sem
+vazamento temporal. Sem match de keyword, aplica o fallback da disciplina
+(tema mais amplo), nunca "geral".
 
 Este script substitui o antigo trio build_taxonomy.py ->
 refine_taxonomy.py -> refine_taxonomy_tfidf.py (o ultimo usava TF-IDF sobre
@@ -34,19 +37,22 @@ def carregar_taxonomia() -> dict:
     return doc
 
 
-def classify(texto: str, disc: str, tax: dict) -> tuple[str, bool]:
-    """(tema, houve_keyword) — contagem de keywords por tema da disciplina;
-    sem match, fallback da disciplina. Depende apenas de (texto, disc, YAML)."""
+def classify(question_text, item_text, disc: str, tax: dict) -> tuple[str, bool]:
+    """(tema, houve_keyword) — keywords primeiro no item_text; se sem match,
+    no question_text (texto-base). Depende apenas de (texto, disc, YAML)."""
     temas = tax["disciplinas"].get(disc, {})
-    lower = texto.lower()
-    best, best_score = None, 0
-    for tema, info in temas.items():
-        score = sum(1 for kw in info["keywords"] if kw.lower() in lower)
-        if score > best_score:
-            best, best_score = tema, score
-    if best is None:
-        return tax["fallback"][disc], False
-    return best, True
+    if not temas:
+        return None, False
+    for texto in (item_text, question_text):
+        lower = "" if pd.isna(texto) else str(texto).lower()
+        best, best_score = None, 0
+        for tema, info in temas.items():
+            score = sum(1 for kw in info["keywords"] if kw.lower() in lower)
+            if score > best_score:
+                best, best_score = tema, score
+        if best is not None:
+            return best, True
+    return tax["fallback"][disc], False
 
 
 def main() -> None:
@@ -64,10 +70,9 @@ def main() -> None:
         disc = df.at[idx, "discipline_canon"]
         if pd.isna(disc) or disc not in tax["disciplinas"]:
             continue
-        texto = (
-            str(df.at[idx, "question_text"]) + " " + str(df.at[idx, "item_text"] or "")
+        tema, matched = classify(
+            df.at[idx, "question_text"], df.at[idx, "item_text"], disc, tax
         )
-        tema, matched = classify(texto, disc, tax)
         n_fallback += int(not matched)
         df.at[idx, "topic"] = tema
 

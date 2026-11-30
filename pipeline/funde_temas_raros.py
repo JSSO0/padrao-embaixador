@@ -142,8 +142,9 @@ for idx in df.index[df.stage.eq("primeira_fase")]:
     disc = df.at[idx, "discipline_canon"]
     if pd.isna(disc) or disc not in tax["disciplinas"]:
         continue
-    texto = str(df.at[idx, "question_text"]) + " " + str(df.at[idx, "item_text"] or "")
-    tema, matched = classify(texto, disc, tax)
+    tema, matched = classify(
+        df.at[idx, "question_text"], df.at[idx, "item_text"], disc, tax
+    )
     n_fallback += int(not matched)
     df.at[idx, "topic"] = tema
 df.to_parquet(PATH, index=False)

@@ -61,13 +61,9 @@ def test_classificacao_independe_de_outras_linhas():
         ]
     )
     # aplica sobre o df completo
-    t_full = classify(
-        str(base.iloc[0].question_text) + " " + str(base.iloc[0].item_text or ""),
-        disc,
-        TAX,
-    )
+    t_full = classify(base.iloc[0].question_text, base.iloc[0].item_text, disc, TAX)
     # aplica sobre df contendo APENAS o item alvo
-    t_solo = classify(texto + " ", disc, TAX)
+    t_solo = classify(texto, None, disc, TAX)
     assert t_full == t_solo
 
 
@@ -81,7 +77,7 @@ def test_classificacao_independe_de_outras_linhas():
 )
 def test_fallback_sem_match(disc, esperado):
     tema, matched = classify(
-        "Texto arbitrario sem nenhuma palavra-chave zzz", disc, TAX
+        "Texto arbitrario sem nenhuma palavra-chave zzz", None, disc, TAX
     )
     assert not matched
     assert tema == TAX["fallback"][disc] == esperado
@@ -91,6 +87,16 @@ def test_classificacao_por_keyword():
     texto = (
         "Acerca da primeira guerra mundial e do tratado de versalhes, julgue os itens."
     )
-    tema, matched = classify(texto, "História Mundial", TAX)
+    tema, matched = classify(texto, None, "História Mundial", TAX)
     assert matched
     assert tema == "guerras_mundiais"
+
+
+def test_item_sobrepoe_texto_base():
+    """Keyword do item_text vence mesmo quando o texto-base (stem longo)
+    dispara outro tema — a principal fonte de ruido do M2.5."""
+    stem = "Acerca da primeira guerra mundial e do tratado de versalhes."
+    item = "A bipolaridade da pos-guerra foi consolidada pela OTAN."
+    tema, matched = classify(stem, item, "História Mundial", TAX)
+    assert matched
+    assert tema == "guerra_fria"
