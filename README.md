@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <img alt="status" src="https://img.shields.io/badge/status-pesquisa%20em%20andamento-orange">
+  <img alt="status" src="https://img.shields.io/badge/v1.0-conclu%C3%ADda-blue">
   <img alt="python" src="https://img.shields.io/badge/python-3.12%2B-blue">
   <img alt="CI" src="https://github.com/JSSO0/padrao-embaixador/actions/workflows/ci.yml/badge.svg">
   <img alt="licença" src="https://img.shields.io/badge/c%C3%B3digo-MIT-green">
@@ -14,14 +14,16 @@
 
 **Dá para prever os temas da próxima prova do CACD olhando só para as provas anteriores?**
 
-Este projeto responde a essa pergunta com dados. Ele reúne as provas objetivas do
-**Concurso de Admissão à Carreira de Diplomata** de 2003 a 2026, classifica cada item por tema e
-testa, ano a ano, se um modelo treinado só com o passado acerta os temas da edição seguinte
-melhor do que uma regra estatística simples.
+**Resposta (v1.0): não** — no protocolo definido a priori, nenhum modelo superou o baseline
+estatístico (Markov). O que o projeto entrega é um **dataset aberto e rastreável** das provas
+objetivas de 2003–2026, um **protocolo de backtesting sem vazamento** reprodutível e a
+**medição honesta** do teto preditivo. Resultado negativo também é resultado.
 
 > **EN — TL;DR.** Can 23 editions (2003–2026) of the Brazilian diplomat entrance exam predict
 > the *topics* of the next one? We build the dataset, run a leakage-free temporal backtest, and
-> compare ML models against simple statistical baselines. A "no" is a valid answer.
+> compare ML models against simple statistical baselines. **The answer: no** — the historical
+> stability of the exam dominates; the deliverable is the validated open dataset and the
+> reproducible evaluation protocol.
 
 ---
 
@@ -33,27 +35,27 @@ melhor do que uma regra estatística simples.
 | Uma comparação honesta entre baselines simples e modelos de ML | Promessa de tema garantido |
 | Um dataset aberto e rastreável das provas objetivas do CACD | Material oficial do MRE, do IRBr ou das bancas |
 
-## Situação atual
+## Situação atual (v1.0)
 
 | | |
 |---|---|
-| **Dataset** | 5.038 itens da 1ª fase, 23 edições, 96,5% com gabarito oficial |
-| **Qualidade** | 88% de fidelidade numa revisão manual de 50 questões (meta: 97%) |
-| **Temas** | 60 temas em 8 disciplinas |
-| **Melhor baseline** | Markov por tema: Precision@K = **0,79** |
-| **Modelo que supera o baseline** | Ainda nenhum — é o próximo grande marco |
+| **Dataset** | 5.293 itens da 1ª fase, 23 edições, 97,4% com gabarito oficial |
+| **Qualidade** | Fidelidade 98% (M1, seed 2027); taxonomia v6 com **100% de concordância** (M2, seed 2028) |
+| **Temas** | 40 temas em 8 disciplinas |
+| **Melhor método** | Markov por tema: Precision@K = **0,9375** (tarefa saturada; aleatório 0,9255) |
+| **Modelo que supera o baseline** | **Nenhum** — resposta da pesquisa (`docs/relatorio-final.md`) |
 
 ### Marcos
 
 | Marco | Objetivo | Status |
 |---|---|---|
 | M0 — Corpus | Baixar e extrair o texto de todas as provas | ✅ |
-| M1 — Dados confiáveis | Dataset da 1ª fase sem lixo e com gabarito documentado | 🔄 |
-| M2 — Temas | Cada item com um tema, em uma taxonomia versionada | 🔄 |
-| M3 — Avaliação honesta | Um protocolo único de backtest, sem vazamento | 🔄 |
-| M4 — Modelos | Regressão logística e XGBoost contra o baseline | ⬜ |
-| M5 — Reprodutibilidade | Manifest, testes, comando único, CI | ⬜ |
-| M6 — Fechamento | Relatório final e versão `v1.0` | ⬜ |
+| M1 — Dados confiáveis | Dataset da 1ª fase sem lixo e com gabarito documentado | ✅ |
+| M2 — Temas | Cada item com um tema, em uma taxonomia versionada (v6) | ✅ |
+| M3 — Avaliação honesta | Um protocolo único de backtest, sem vazamento | ✅ |
+| M4 — Modelos | LogReg + HistGB contra os baselines | ✅ (desfecho: não superam) |
+| M5 — Reprodutibilidade | Manifest, testes, comando único, CI | ✅ |
+| M6 — Fechamento | Relatório final e versão `v1.0` | ✅ |
 
 Detalhes: **[status e ganhos](docs/MAPA-DO-PROJETO.md)** · **[roadmap até o fim](docs/ROADMAP.md)**
 
@@ -70,9 +72,10 @@ Detalhes: **[status e ganhos](docs/MAPA-DO-PROJETO.md)** · **[roadmap até o fi
 2. **Extração** — o texto sai do PDF (PyMuPDF; OCR com Tesseract nos escaneados) e é segmentado
    em questões e itens por um parser específico de cada banca (CESPE, IADES, Cebraspe).
 3. **Gabarito** — as respostas oficiais são lidas dos gabaritos definitivos; itens anulados ficam sem resposta.
-4. **Temas** — cada item recebe uma disciplina (8) e um tema (60).
+4. **Temas** — cada item recebe uma disciplina (8) e um tema (40, taxonomia v6).
 5. **Backtest** — para cada ano X de 2017 a 2025, os métodos veem só as provas até X e apostam
-   nos K temas de X+1. A métrica principal é **Precision@K por tema**.
+   nos K temas de X+1. A métrica principal é **Precision@K por tema**. Resultados com IC 95%
+   e a leitura do que cada número **não** prova em [`docs/relatorio-final.md`](docs/relatorio-final.md).
 
 ## Stack
 
@@ -82,10 +85,8 @@ Detalhes: **[status e ganhos](docs/MAPA-DO-PROJETO.md)** · **[roadmap até o fi
 | Dados | pandas, pyarrow (Parquet) |
 | PDFs e OCR | PyMuPDF, Tesseract 5 + `pytesseract`, Pillow |
 | Validação de esquema | pydantic, pandera |
-| NLP e métricas | scikit-learn (TF-IDF, métricas) |
 | Gráficos | matplotlib |
 | Coleta | requests |
-| Planejado (M4) | XGBoost / LightGBM, sentence-transformers |
 
 ## Estrutura
 
@@ -113,7 +114,8 @@ Detalhes: **[status e ganhos](docs/MAPA-DO-PROJETO.md)** · **[roadmap até o fi
 
 ## O dataset
 
-`data/processed/questions.parquet` — uma linha por item.
+`data/processed/questions.parquet` — uma linha por item. Card completo (colunas, cobertura por
+ano, licença, defeitos conhecidos): **[data/README.md](data/README.md)**.
 
 | Coluna | Significado |
 |---|---|
@@ -147,15 +149,17 @@ Os PDFs originais ficam no repositório (`data/raw/`) para que qualquer pessoa c
 
 ```bash
 pip install -r requirements.txt
+pytest tests/                  # 19 testes (não-vazamento, métricas @K, taxonomia)
+python verify_manifest.py      # integridade SHA-256 dos 463 PDFs
 
-# reconstruir o dataset a partir dos PDFs
-python scraper/download.py          # baixa (retomável, confere SHA-256)
-python parser/extract_text.py       # PDF → texto
-python parser/build_dataset.py      # texto → questions.parquet
+# núcleo reprodutível sobre o parquet existente (seeds fixas):
+python -m pipeline.run         # taxonomia → backtest → calibração → data/resultados/
 
-# backtest
-python evaluation/backtest_temas.py # baselines por tema → data/resultados/
-python evaluation/grafico.py        # gráfico → docs/assets/precision_at_k.png
+# reconstruir o dataset a partir dos PDFs (ordem obrigatória:
+# veja pipeline/README.md):
+python scraper/download.py
+python parser/extract_text.py
+python parser/build_dataset.py
 ```
 
 O pipeline completo (importação manual, gabaritos, taxonomia) tem uma **ordem obrigatória**:

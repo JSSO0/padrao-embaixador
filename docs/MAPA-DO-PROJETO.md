@@ -31,7 +31,7 @@ vão cair na próxima edição — melhor do que um chute estatístico simples.*
 | **M3 — Avaliação honesta** | Um protocolo único de backtest por tema | ✅ concluído (29/11/2026) | Baselines + aleatório + oráculo no mesmo script, com intervalo de confiança |
 | **M4 — Modelos** | Regressão logística e HistGradientBoosting contra o baseline | ✅ concluído (30/11/2026) — **resultado negativo honesto**: modelos NÃO superam o Markov em P@K; ganham só em NDCG/MAP | Tabela final modelos × baselines com IC — `data/resultados/comparacao_final.md` |
 | **M5 — Reprodutibilidade** | Manifest, testes, comando único, CI | ✅ concluído (30/11/2026) | Clone, rode e confira: `python -m pipeline.run` regenera `data/resultados/`; `python verify_manifest.py` (463 arquivos íntegros); **19 testes passando**; CI no GitHub Actions (badge no README) |
-| **M6 — Fechamento** | Relatório final e versão `v1.0` | ⬜ | Pergunta de pesquisa respondida, com limitações |
+| **M6 — Fechamento** | Relatório final e versão `v1.0` | ✅ concluído (30/11/2026) | [`docs/relatorio-final.md`](relatorio-final.md) — pergunta respondida (não), limitações, card do dataset (`data/README.md`), tag `v1.0` |
 
 Ordem: **M1 → M2 → M3 → M4 → M6**, com o M5 em paralelo. Discursivas, dashboard e simulados
 ficam fora da v1.0.
