@@ -30,7 +30,7 @@ vão cair na próxima edição — melhor do que um chute estatístico simples.*
 | **M2 — Temas** | Cada item com um tema, a partir de uma taxonomia versionada | ✅ concluído (30/11/2026) — taxonomia **v6** (40 temas), 0 sem tema, sem vazamento (8 testes); concordância manual **100% na amostra de 50 (seed 2028)** após 3 iterações (68% → 76% → 88% → 100%) | 0 itens sem tema; taxonomia versionada; classificação sem vazamento; lacuna aceita: itens de direito civil ficam em `constitucional` (residual) |
 | **M3 — Avaliação honesta** | Um protocolo único de backtest por tema | ✅ concluído (29/11/2026) | Baselines + aleatório + oráculo no mesmo script, com intervalo de confiança |
 | **M4 — Modelos** | Regressão logística e HistGradientBoosting contra o baseline | ✅ concluído (30/11/2026) — **resultado negativo honesto**: modelos NÃO superam o Markov em P@K; ganham só em NDCG/MAP | Tabela final modelos × baselines com IC — `data/resultados/comparacao_final.md` |
-| **M5 — Reprodutibilidade** | Manifest, testes, comando único, CI | ⬜ não iniciado | Clone, rode e confira; ≥ 8 testes passando |
+| **M5 — Reprodutibilidade** | Manifest, testes, comando único, CI | ✅ concluído (30/11/2026) | Clone, rode e confira: `python -m pipeline.run` regenera `data/resultados/`; `python verify_manifest.py` (463 arquivos íntegros); **19 testes passando**; CI no GitHub Actions (badge no README) |
 | **M6 — Fechamento** | Relatório final e versão `v1.0` | ⬜ | Pergunta de pesquisa respondida, com limitações |
 
 Ordem: **M1 → M2 → M3 → M4 → M6**, com o M5 em paralelo. Discursivas, dashboard e simulados

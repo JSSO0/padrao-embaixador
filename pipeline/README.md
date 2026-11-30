@@ -3,9 +3,23 @@
 Scripts que geram e mantêm `data/processed/questions.parquet`. Todos rodam a
 partir da raiz do repositório. A **ordem importa**.
 
+**Atalho:** `python -m pipeline.run` roda o núcleo reprodutível sobre o
+parquet existente (taxonomia → backtest → calibração → tabela final) e
+regenera `data/resultados/` com seeds fixas. `python verify_manifest.py`
+conferem a integridade dos 463 arquivos de `data/raw/` (SHA-256).
+
 Scripts usados uma única vez (OCR de um ano, resgate de uma questão) ficam em
 `ferramentas/extracoes_pontuais/`; scripts de inspeção ficam em
 `ferramentas/diagnostico/`. Nenhum dos dois faz parte da execução normal.
+
+## OCR (só para refazer extrações)
+
+Alguns resgates usam OCR — não é necessário para rodar o pipeline normal.
+
+- Instale o **Tesseract 5**: Windows (`choco install tesseract` ou instalador UB-Mannheim), Linux (`apt install tesseract-ocr`), macOS (`brew install tesseract`).
+- Baixe o idioma **português**: `por.traineddata` (do repositório tessdata_fast) em `tessdata/` da instalação.
+- Confirme: `tesseract --version` e `tesseract --list-langs` (deve listar `por`).
+- Dependências Python: `pytesseract` + `Pillow` (já no `requirements.txt`).
 
 ## Ordem de execução
 

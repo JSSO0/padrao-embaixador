@@ -2,16 +2,16 @@
 
 > Protocolo v1 (`docs/referencia/protocolo-avaliacao.md`) · taxonomia v6 ·
 > 9 folds (X = 2017–2025, treino ≤ X, teste X+1) · K = temas da edição de teste.
-> Gerado em 30/11/2026 por `evaluation/run.py`.
+> Gerado em 29/10/2026 por `evaluation/run.py`.
 
 ## 1. Métricas com IC 95% (bootstrap, 2.000 reamostragens sobre os folds)
 
 | Método | Precision@K [IC95] | Recall@K [IC95] | F1@K | NDCG@K | MAP@K |
 |---|---|---|---|---|---|
 | `aleatório` | 0.9255 [0.9048; 0.9492] | 0.9255 | 0.9255 [0.9048; 0.9464] | 0.9262 | 0.8641 |
-| `frequência` | 0.9346 [0.9064; 0.9612] | 0.9346 | 0.9346 [0.9067; 0.9586] | 0.9462 | 0.9064 |
-| `recência_ponderada` | 0.9346 [0.9074; 0.9591] | 0.9346 | 0.9346 [0.9073; 0.9591] | 0.9490 | 0.9130 |
-| `recência` | 0.9374 [0.9097; 0.9644] | 0.9222 | 0.9296 [0.9032; 0.9537] | 0.9357 | 0.8839 |
+| `frequência` | 0.9185 [0.8940; 0.9426] | 0.9185 | 0.9185 [0.8940; 0.9426] | 0.9462 | 0.9064 |
+| `recência_ponderada` | 0.9185 [0.8945; 0.9429] | 0.9185 | 0.9185 [0.8942; 0.9426] | 0.9490 | 0.9130 |
+| `recência` | 0.9342 [0.9068; 0.9610] | 0.9190 | 0.9264 [0.9019; 0.9473] | 0.9357 | 0.8839 |
 | `markov` | 0.9375 [0.9103; 0.9641] | 0.9223 | 0.9297 [0.9087; 0.9487] | 0.9400 | 0.8894 |
 | `oráculo` | 1.0000 [1.0000; 1.0000] | 1.0000 | 1.0000 [1.0000; 1.0000] | 1.0000 | 1.0000 |
 
@@ -21,9 +21,9 @@ Melhor baseline: **`markov`**.
 
 | Método | Diferença de P@K | IC 95% |
 |---|---:|---|
-| `frequência` | +0.0029 | [-0.0072; +0.0131] — não significativa |
-| `recência` | +0.0001 | [-0.0131; +0.0127] — não significativa |
-| `recência_ponderada` | +0.0029 | [-0.0069; +0.0129] — não significativa |
+| `frequência` | +0.0190 | [+0.0099; +0.0256] — superior |
+| `recência` | +0.0033 | [-0.0068; +0.0131] — não significativa |
+| `recência_ponderada` | +0.0190 | [+0.0122; +0.0256] — superior |
 
 > IC da diferença excluindo 0 = diferença significativa (com 9 folds, raro).
 

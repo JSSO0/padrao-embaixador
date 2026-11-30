@@ -5,6 +5,7 @@
 <p align="center">
   <img alt="status" src="https://img.shields.io/badge/status-pesquisa%20em%20andamento-orange">
   <img alt="python" src="https://img.shields.io/badge/python-3.12%2B-blue">
+  <img alt="CI" src="https://github.com/JSSO0/padrao-embaixador/actions/workflows/ci.yml/badge.svg">
   <img alt="licença" src="https://img.shields.io/badge/c%C3%B3digo-MIT-green">
   <img alt="dados" src="https://img.shields.io/badge/dados-CC%20BY%204.0-lightgrey">
 </p>

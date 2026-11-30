@@ -40,7 +40,7 @@ desde que esteja medido com rigor.
 | **M2 — Temas** | Cada item com um tema confiável e sem vazamento | 🔄 60 temas, 243 itens sem tema, sem validação | 2–3 sessões |
 | **M3 — Avaliação honesta** | Um único protocolo de backtest, confiável | 🔄 3 scripts, 1 com vazamento | 2 sessões |
 | **M4 — Modelos** | Testar se ML supera o baseline | ⬜ | 3–5 sessões |
-| **M5 — Reprodutibilidade** | Clone, rode, confira | ⬜ | 2 sessões |
+| **M5 — Reprodutibilidade** | Clone, rode, confira | ✅ 30/11/2026 | 2 sessões |
 | **M6 — Fechamento** | Relatório final e `v1.0` | ⬜ | 1 sessão |
 | | | **Total** | **~14–19 sessões** |
 
