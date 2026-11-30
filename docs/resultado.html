@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CACD Forecast AI — O resultado</title>
+<style>
+  :root{
+    --bg:#0b0f14; --card:#131a22; --card2:#0f151c; --border:#232e3a; --text:#e8eef4; --muted:#93a1b0;
+    --ok:#3fb950; --bad:#f85149; --warn:#d29922; --accent:#58a6ff; --gold:#e3b341;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.6}
+  .wrap{max-width:980px;margin:0 auto;padding:0 1.2rem}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  code{background:#1b242e;padding:.12em .4em;border-radius:5px;font-size:.85em}
+  h2{font-size:1.35rem;margin:0 0 1rem}
+  section{padding:4rem 0}
+  .kicker{color:var(--accent);text-transform:uppercase;letter-spacing:.18em;font-size:.72rem;font-weight:700;margin-bottom:.6rem}
+
+  /* hero */
+  .hero{min-height:88vh;display:flex;flex-direction:column;justify-content:center;background:
+    radial-gradient(1200px 500px at 70% -10%, rgba(88,166,255,.14), transparent 60%),
+    radial-gradient(900px 400px at 10% 110%, rgba(63,185,80,.08), transparent 60%)}
+  .hero h1{font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.12;letter-spacing:-.02em}
+  .hero .resp{color:var(--bad);font-weight:800}
+  .hero p.sub{color:var(--muted);max-width:44rem;margin-top:1.2rem;font-size:1.05rem}
+  .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:2rem}
+  .chip{border:1px solid var(--border);background:var(--card);border-radius:99px;padding:.35rem .9rem;font-size:.82rem;color:var(--muted)}
+  .chip b{color:var(--text)}
+  .scroll{margin-top:3rem;color:var(--muted);font-size:.85rem;animation:pulse 2s infinite}
+  @keyframes pulse{50%{opacity:.4}}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.8rem;margin-top:1.5rem}
+  .stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem}
+  .stat .n{font-size:1.9rem;font-weight:800;color:var(--accent)}
+  .stat .l{font-size:.78rem;color:var(--muted)}
+
+  /* bars */
+  .bars{margin-top:1rem}
+  .bar{display:grid;grid-template-columns:190px 1fr 64px;gap:.8rem;align-items:center;margin:.45rem 0;font-size:.86rem}
+  .bar .track{background:var(--card2);border:1px solid var(--border);border-radius:6px;height:22px;overflow:hidden}
+  .bar .fill{height:100%;border-radius:5px 0 0 5px;background:linear-gradient(90deg,#1d4ed8,#58a6ff)}
+  .bar.mdl .fill{background:linear-gradient(90deg,#b45309,#e3b341)}
+  .bar.rnd .fill{background:linear-gradient(90deg,#1f6f43,#3fb950)}
+  .bar.ora .fill{background:linear-gradient(90deg,#57606a,#8b98a5)}
+  .bar .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+  .legend{display:flex;gap:1.2rem;margin-top:1rem;font-size:.8rem;color:var(--muted)}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:.35rem;vertical-align:middle}
+  .notaprove{background:linear-gradient(135deg,#15242f,#131a22);border:1px solid #24445f;border-left:3px solid var(--warn);border-radius:10px;padding:1.1rem 1.3rem;margin-top:1.6rem;font-size:.95rem}
+
+  /* timeline */
+  .tl{position:relative;margin-top:1.5rem;padding-left:1.6rem}
+  .tl::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--ok))}
+  .tl .ev{position:relative;padding:.2rem 0 1.3rem}
+  .tl .ev::before{content:"";position:absolute;left:-1.6rem;top:.5rem;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2.5px solid var(--accent)}
+  .tl .ev.hit::before{border-color:var(--ok);background:var(--ok)}
+  .tl .ev.err::before{border-color:var(--bad);background:var(--bad)}
+  .tl .data{font-size:.75rem;color:var(--muted);letter-spacing:.06em}
+  .tl .t{font-weight:700}
+  .tl .d{font-size:.9rem;color:var(--muted)}
+
+  /* acertos / erros */
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem;margin-top:1.5rem}
+  .box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem 1.3rem}
+  .box h3{font-size:1rem;margin-bottom:.7rem}
+  .box.acerto{border-left:3px solid var(--ok)}
+  .box.erro{border-left:3px solid var(--bad)}
+  .box .licao{margin-top:.7rem;font-size:.82rem;color:var(--warn)}
+  .box ul{padding-left:1.1rem}
+  .box li{margin:.4rem 0;font-size:.92rem}
+  .box li b{color:var(--text)}
+
+  /* final */
+  .final{background:linear-gradient(135deg,#101c14,#0f151c);border:1px solid #1f5230;border-radius:14px;padding:1.6rem 1.8rem;margin-top:1.5rem}
+  .final b{color:var(--ok)}
+  .foot{padding:3rem 0 4rem;color:var(--muted);font-size:.8rem;border-top:1px solid var(--border);margin-top:2rem}
+  table{width:100%;border-collapse:collapse;font-size:.85rem;background:var(--card);border-radius:10px;overflow:hidden;margin-top:1rem}
+  th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid var(--border)}
+  th{background:#1a232e;color:var(--muted);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">CACD Forecast AI · pesquisa concluída · v1.0</div>
+    <h1>Dá para prever os temas da próxima prova do CACD olhando só para o passado?<br><span class="resp">A resposta é não.</span></h1>
+    <p class="sub">55 dias, 70 commits e 463 PDFs depois: no protocolo de backtesting temporal sem vazamento —
+    9 folds, treino até o ano X, teste em X+1, intervalo de confiança de 95% — <b>nenhum modelo superou
+    o Markov</b>, o baseline que aposta na edição anterior. A prova repõe ~93% dos temas a cada edição;
+    o resto não se deixa prever com features de histórico.</p>
+    <div class="chips">
+      <div class="chip"><b>55 dias</b> · 06/10 → 30/11/2026</div>
+      <div class="chip"><b>70 commits</b></div>
+      <div class="chip"><b>463 PDFs</b> · SHA-256 verificado</div>
+      <div class="chip"><b>5.293 itens</b> · 97,4% com gabarito</div>
+      <div class="chip"><b>19 testes</b> + CI</div>
+      <div class="chip">código <b>MIT</b> · dados <b>CC BY 4.0</b></div>
+    </div>
+    <div class="scroll">↓ a história, com acertos e erros</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="numeros">
+  <div class="kicker">01 · Números</div>
+  <h2>Todo mundo acerta quase tudo — e é aí que a tarefa engana</h2>
+  <p style="color:var(--muted)">Precision@K com K = temas da edição de teste (médias de 9 folds, IC 95% por bootstrap).
+  A tarefa real é prever os <b>3–5 temas ausentes</b> — e nesse K o aleatório já acerta 89%.</p>
+
+  <div class="bars">
+    <div class="bar"><span>Markov (melhor baseline)</span><div class="track"><div class="fill" style="width:93.75%"></div></div><span class="v">0,9375</span></div>
+    <div class="bar"><span>Recência</span><div class="track"><div class="fill" style="width:93.74%"></div></div><span class="v">0,9374</span></div>
+    <div class="bar"><span>Frequência</span><div class="track"><div class="fill" style="width:93.46%"></div></div><span class="v">0,9346</span></div>
+    <div class="bar rnd"><span>Aleatório (piso)</span><div class="track"><div class="fill" style="width:92.55%"></div></div><span class="v">0,9255</span></div>
+    <div class="bar mdl"><span>LogReg (modelo)</span><div class="track"><div class="fill" style="width:90.88%"></div></div><span class="v">0,9088</span></div>
+    <div class="bar mdl"><span>HistGB (modelo)</span><div class="track"><div class="fill" style="width:90.88%"></div></div><span class="v">0,9088</span></div>
+    <div class="bar ora"><span>Oráculo (teto)</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="v">1,0000</span></div>
+  </div>
+  <div class="legend">
+    <span><span class="dot" style="background:#3fb950"></span>piso</span>
+    <span><span class="dot" style="background:#58a6ff"></span>baselines</span>
+    <span><span class="dot" style="background:#e3b341"></span>modelos de ML</span>
+    <span><span class="dot" style="background:#8b98a5"></span>teto</span>
+  </div>
+
+  <div class="notaprove">
+    <b>O que este gráfico NÃO prova:</b> capacidade preditiva. Os ICs de 9 folds se sobrepõem — nenhuma
+    diferença é significativa. Os modelos <i>ganharam</i> no ranking posicional (NDCG 0,953 vs 0,940;
+    MAP 0,918 vs 0,889), mas as probabilidades falharam na calibração: Brier 0,16–0,17 <b>acima</b> do
+    no-skill (0,158) → sem sinal preditivo real. E o oráculo faz só 0,889 no P@10 porque os temas de 2026
+    estão parciais no corpus — <i>não</i> é erro de modelo.
+  </div>
+</section>
+
+<section id="historia">
+  <div class="kicker">02 · A história</div>
+  <h2>55 dias em uma linha do tempo</h2>
+  <div class="tl">
+    <div class="ev"><div class="data">06–10/10</div><div class="t">Começa com os parsers</div><div class="d">1.703 questões extraídas; formato IADES 2019–2023 decodificado (+691 itens); formato 2004 e CESPE certo/errado.</div></div>
+    <div class="ev"><div class="data">10–16/10</div><div class="t">Transcrição manual dos anos difíceis</div><div class="d">2003–2013 entrando à mão, prova por prova.</div></div>
+    <div class="ev"><div class="data">16–23/10</div><div class="t">Gabaritos, discursivas e OCR</div><div class="d">Tesseract 5 + por.traineddata instalados; q38–39/2010 resgatadas de um encoding corrompido; backtesting v1 (9 folds, 4 baselines) e a primeira taxonomia (45 temas).</div></div>
+    <div class="ev err"><div class="data">23/10 · o pior dia</div><div class="t">💥 O apagamento dos gabaritos</div><div class="d">Um re-import de transcrições manuais <b>zerou a coluna <code>answer</code></b> de parte do dataset — a proteção dependia de passar anos na mão. Reparo: default 2003–2026 no <code>extract_gabaritos.py</code> + fallback itn=1.</div></div>
+    <div class="ev hit"><div class="data">26–28/10</div><div class="t">Método e marcos</div><div class="d">Projeto reorganizado em M0–M6; M1 concluído (dados confiáveis, fidelidade 98%); M2 taxonomia versionada sem vazamento — 1ª validação manual: <b>68%</b>.</div></div>
+    <div class="ev err"><div class="data">27–29/10 · o erro mais interessante</div><div class="t">🕳️ O TF-IDF que previa demais</div><div class="d">O baseline TF-IDF fez 0,90 e foi <b>comemorado como sinal real</b>. Dois dias depois, a auditoria do M3.1 descobriu: ele lia o texto da prova X+1 para rotular a própria prova. <b>Vazamento — removido de tudo.</b></div></div>
+    <div class="ev hit"><div class="data">29–30/10</div><div class="t">Protocolo único + modelos</div><div class="d"><code>evaluation/run.py</code> unificado (ninguém traz código de avaliação próprio); ICs bootstrap; features (tema, ano) sem vazamento; LogReg e HistGB treinados; calibração Brier/ECE. 2ª validação da taxonomia: <b>76%</b>.</div></div>
+    <div class="ev hit"><div class="data">27–30/11</div><div class="t">Fechamento do corpus</div><div class="d">Fases avançadas 2003–2011; anos 2007, 2012, 2013 e 2024 fechados; 3ª validação com matching item-first: <b>88%</b> → taxonomia v6 → <b>100%</b> (50/50, seed 2028).</div></div>
+    <div class="ev err"><div class="data">30/11</div><div class="t">A esperança do ML, medida</div><div class="d">Tabela final: modelos <b>não superam o Markov</b> (0,9088 vs 0,9375) e o Brier confirma que as probabilidades não têm sinal. Resultado negativo, publicado com orgulho.</div></div>
+    <div class="ev hit"><div class="data">30/11 · última sessão</div><div class="t">v1.0 🚀</div><div class="d">M5 (manifest íntegro 463/463, comando único, 19 testes, CI) + M6 (relatório final, card do dataset, README, tag <code>v1.0</code> e release).</div></div>
+  </div>
+</section>
+
+<section id="deucerto">
+  <div class="kicker">03 · O que deu certo</div>
+  <h2>O legado — de pé independentemente da resposta</h2>
+  <div class="grid2">
+    <div class="box acerto"><h3>📦 Dataset aberto e rastreável</h3><ul>
+      <li><b>5.293 itens</b> da 1ª fase, 23 edições, 97,4% com gabarito</li>
+      <li>Proveniência 100%: todo item aponta para o PDF e a URL de origem</li>
+      <li><b>463 PDFs verificados por SHA-256</b>, zero divergências</li>
+      <li>Defeitos conhecidos documentados em <code>data/README.md</code></li></ul>
+      <div class="licao">→ O maior ativo do projeto: qualquer trabalho futuro começa daqui.</div></div>
+    <div class="box acerto"><h3>🔬 Taxonomia v6 validada a 100%</h3><ul>
+      <li>40 temas × 8 disciplinas, regras fixas <b>a priori</b> (sem vazamento temporal)</li>
+      <li>3 iterações de validação: 68% → 76% → 88% → <b>100%</b></li>
+      <li>Cada erro da amostra virou keyword discriminante</li></ul>
+      <div class="licao">→ Validar com amostra fixa (seed) permitiu medir a evolução sem re-sortear.</div></div>
+    <div class="box acerto"><h3>⚖️ Protocolo de avaliação único</h3><ul>
+      <li>Baselines, aleatório e oráculo no mesmo código — ninguém traz avaliação própria</li>
+      <li>IC 95% por bootstrap; comparação pareada vs melhor baseline</li>
+      <li>Testes automatizados de <b>não-vazamento</b> na CI</li></ul>
+      <div class="licao">→ O vazamento do TF-IDF nunca passaria por aqui hoje.</div></div>
+    <div class="box acerto"><h3>♻️ Reprodutibilidade real</h3><ul>
+      <li><code>python -m pipeline.run</code> regenera tudo com seeds fixas</li>
+      <li><b>19 testes</b> passando; CI no GitHub Actions</li>
+      <li>Resultado negativo publicado com a frase do que cada número não prova</li></ul>
+      <div class="licao">→ Regra do projeto: honestidade é feature, não nota de rodapé.</div></div>
+  </div>
+</section>
+
+<section id="erros">
+  <div class="kicker">04 · Os erros</div>
+  <h2>Tudo que deu errado (e o que ensinou)</h2>
+  <div class="grid2">
+    <div class="box erro"><h3>💥 Apagamento de gabaritos (23/10)</h3>
+      <ul><li>Re-import de transcrições <b>zerou <code>answer</code></b> de parte do dataset; a proteção dependia de anos explícitos passados na mão.</li></ul>
+      <div class="licao">Lição: proteção contra apagamento deve ser o <b>default</b> do código, não um parâmetro da invocation. Virou correção + teste.</div></div>
+    <div class="box erro"><h3>🕳️ Vazamento do TF-IDF (M3.1)</h3>
+      <ul><li>O baseline "campeão" (0,90) lia o texto da prova X+1 para rotular a própria prova. Publicamos o número antes de auditar.</li></ul>
+      <div class="licao">Lição: <b>auditar antes de celebrar</b>. O número foi removido de todas as comparações e o script apagado.</div></div>
+    <div class="box erro"><h3>🧩 Taxonomia em 4 iterações</h3>
+      <ul><li>Keywords genéricas classificavam pelo texto-base compartilhado (e não pelo item); colônia × império; guerra fria × descolonização; items de direito civil sem tema.</li></ul>
+      <div class="licao">Lição: a validação manual com amostra fixa é o que transforma regras arbitrárias em taxonomia defensável — 68% na 1ª passada era o número real.</div></div>
+    <div class="box erro"><h3>📄 PDFs inimigos</h3>
+      <ul><li>Encoding de glifos corrompido (2003–2010), TPS de 65–80 questões em 2 etapas, linhas-fantasma e duplicados (41 do "caderno Verde", 65 blobs IRBr11), provas escritas de 2010 com text layer cifrado, 2021 ausente, 2026 parcial.</li></ul>
+      <div class="licao">Lição: o custo real do projeto é a <b>higiene dos dados</b> — e cada anomalia ficou registrada em <code>warnings</code>/<code>notes</code>.</div></div>
+    <div class="box erro"><h3>📉 A hipótese central não se confirmou</h3>
+      <ul><li>Esperávamos que LogReg/HistGB (e a versão futura com XGBoost/LLM) superassem os baselines. Não superaram — e as probabilidades ficaram piores que a taxa base no Brier.</li></ul>
+      <div class="licao">Lição: "~92% dos temas se repetem" significa que <b>a persistência é quase impossível de bater</b>. Definir o critério de sucesso antes de ver os dados é o que torna esse "não" um resultado.</div></div>
+  </div>
+</section>
+
+<section id="final">
+  <div class="kicker">05 · Fechamento</div>
+  <h2>A resposta, sem letras miúdas</h2>
+  <div class="final">
+    <p><b>Não é possível prever os temas da próxima edição do CACD</b> a partir do histórico das provas
+    com features de histórico simples — no protocolo honesto definido <i>a priori</i>. O que parecia sinal
+    (TF-IDF 0,90) era vazamento; o que sobra após remover tudo que olha o futuro é a persistência.</p>
+    <br>
+    <p><b>O projeto entrega</b> o dataset aberto das provas 2003–2026 com taxonomia validada a 100%,
+    o protocolo de avaliação sem vazamento reprodutível com um comando, e a medição do teto preditivo —
+    o piso para qualquer tentativa futura (embeddings semânticos, features de edital, LLMs) que queira
+    bater o Markov.</p>
+  </div>
+
+  <h2 style="margin-top:3rem">Tabela final (9 folds, taxonomia v6)</h2>
+  <table>
+    <thead><tr><th>Método</th><th class="num">Precision@K [IC95]</th><th class="num">NDCG@K</th><th class="num">MAP@K</th><th class="num">P@10</th></tr></thead>
+    <tbody>
+      <tr><td>Markov (melhor baseline)</td><td class="num"><b>0,9375</b> [0,910; 0,964]</td><td class="num">0,940</td><td class="num">0,889</td><td class="num">0,867</td></tr>
+      <tr><td>Recência</td><td class="num">0,9374 [0,910; 0,964]</td><td class="num">0,936</td><td class="num">0,884</td><td class="num">0,867</td></tr>
+      <tr><td>Frequência</td><td class="num">0,9346 [0,906; 0,961]</td><td class="num">0,946</td><td class="num">0,906</td><td class="num">0,878</td></tr>
+      <tr><td>Aleatório (piso)</td><td class="num">0,9255 [0,905; 0,949]</td><td class="num">0,926</td><td class="num">0,864</td><td class="num"><b>0,902</b></td></tr>
+      <tr><td>LogReg</td><td class="num">0,9088 [0,881; 0,934]</td><td class="num"><b>0,953</b></td><td class="num"><b>0,918</b></td><td class="num">0,878</td></tr>
+      <tr><td>HistGB</td><td class="num">0,9088 [0,881; 0,936]</td><td class="num">0,950</td><td class="num">0,917</td><td class="num">0,878</td></tr>
+      <tr><td>Oráculo (teto)</td><td class="num">1,0000</td><td class="num">1,000</td><td class="num">1,000</td><td class="num">0,889*</td></tr>
+    </tbody>
+  </table>
+  <p style="color:var(--muted);font-size:.8rem;margin-top:.5rem">* 2026 parcial no corpus. Fonte: <code>data/resultados/comparacao_final.md</code> · relatório completo: <code>docs/relatorio-final.md</code>.</p>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    CACD Forecast AI — pesquisa de estudo, sem vínculo com o MRE, o IRBr, o Cebraspe ou o IADES.
+    Código MIT · Dados CC BY 4.0 · <a href="https://github.com/JSSO0/padrao-embaixador">github.com/JSSO0/padrao-embaixador</a> ·
+    tag <code>v1.0</code>. Toda métrica desta página vem com a frase do que ela <b>não</b> prova.
+  </div>
+</footer>
+
+</body>
+</html>
