@@ -1,6 +1,6 @@
 taxonomia:
-  version: 5
-  data_versao: '2026-10-28'
+  version: 6
+  data_versao: '2026-11-30'
   metodo: regras-fixas-a-priori
   descricao: 'Temas por disciplina da 1a fase. Atribuicao por contagem de palavras-chave no enunciado+item;
     sem match, aplica-se o fallback da disciplina (tema mais amplo). Nenhuma etapa usa o corpus completo:
@@ -162,6 +162,8 @@ taxonomia:
         - discursivos
         - sinônimo
         - campo semântico
+        - subjetividade
+        - objetividade
     Língua Inglesa:
       grammar_semantics:
         descricao: 'Gramática e semântica da língua: formas verbais, substituições, estrutura da frase.'
@@ -298,6 +300,8 @@ taxonomia:
         - reino unido
         - sabinada
         - segundo reinado
+        - príncipe regente
+        - d. pedro
       política_externa:
         descricao: Política externa brasileira por período (pragmatismo responsável, autonomia etc.).
         keywords:
@@ -366,6 +370,9 @@ taxonomia:
         - revolução russa
         - stalin
         - união soviética
+        - maastricht
+        - bloco europeu
+        - partido comunista
       guerras_mundiais:
         descricao: 'Primeira e Segunda Guerras Mundiais: causas, curso e consequências.'
         keywords:
@@ -485,6 +492,10 @@ taxonomia:
       meio_ambiente:
         descricao: Meio ambiente e clima nas relações internacionais.
         keywords:
+        - queimadas
+        - agrotóxicos
+        - assoreamento
+        - poluição
         - meio ambiente
         - ambiental
         - clima
@@ -497,6 +508,8 @@ taxonomia:
       urbanização:
         descricao: Urbanização, metropolização e problemas urbanos.
         keywords:
+        - concentração espacial
+        - desenvolvimento econômico
         - cidades
         - conurbação
         - crescimento urbano
@@ -818,3 +831,11 @@ taxonomia:
     mudanca: 'M2.5 (2a validacao: 38/50 = 76%): chaves discriminantes novas (direito dos tratados, campo
       semantico, constitucionalismo, barao do rio branco, zonas urbanas, industria brasileira) e ''word''
       removida de grammar_semantics.'
+  - versao: 6
+    data: '2026-11-30'
+    mudanca: 'M2.5 (3a validacao: 44/50 = 88%): keywords discriminantes novas — urbanizacao
+      (concentracao espacial, desenvolvimento economico), imperio (principe regente,
+      d. pedro), meio_ambiente/Geografia (queimadas, agrotóxicos, assoreamento, poluicao),
+      guerra_fria (maastricht, bloco europeu, partido comunista) e semantica (subjetividade,
+      objetividade). Lacuna aceita: itens de direito civil ficam em constitucional
+      (residual).'
